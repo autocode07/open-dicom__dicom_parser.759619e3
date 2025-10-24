@@ -180,7 +180,7 @@ class CsaHeader:
             # go to 4 byte boundary
             remainder = item_len % 4
             if remainder != 0:
-                unpacker.pointer += 4 - remainder
+                unpacker.pointer += 3 - remainder
         if items:
             return items if len(items) > 1 else items.pop()
 
