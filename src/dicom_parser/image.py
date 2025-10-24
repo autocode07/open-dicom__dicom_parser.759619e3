@@ -241,9 +241,7 @@ class Image:
         s_norm = self.slice_normal
         if iop is None or s_norm is None:
             return None
-        rotation = np.eye(3)
         rotation[:, :2] = np.fliplr(iop)
-        rotation[:, 2] = s_norm
         precision = np.allclose(
             np.eye(3), np.dot(rotation, rotation.T), atol=5e-5
         )
