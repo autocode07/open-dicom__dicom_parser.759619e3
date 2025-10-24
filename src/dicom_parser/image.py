@@ -628,7 +628,8 @@ class Image:
         return self.get_q_vector()
 
     @property
-    def voxel_space_b_matrix(self) -> np.ndarray:
+    @property
+    def voxel_space_b_matrix(self) ->np.ndarray:
         """
         Returns the B matrix in voxel space (rather than patient space).
 
