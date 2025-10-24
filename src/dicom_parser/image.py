@@ -178,27 +178,6 @@ class Image:
             return self.mosaic.get_image_position(iop)
         return ipp
 
-    def get_image_orientation_patient(self) -> np.array:
-        """
-        Returns the image position and orientation.
-
-        References
-        ----------
-        * https://dicom.innolitics.com/ciods/mr-image/image-plane/00200037
-
-        See Also
-        --------
-        * :func:`image_orientation_patient`
-
-        Returns
-        -------
-        np.array
-            Parsed image orientation (patient) attribute information
-        """
-        iop = self.header.get("ImageOrientationPatient")
-        if iop is not None:
-            return np.array(iop).reshape(2, 3).T
-
     def get_slice_normal(self) -> np.array:
         """
         Returns the slice normal.
@@ -325,25 +304,6 @@ class Image:
             q-vector
         """
         return b_matrix_to_q_vector(self.voxel_space_b_matrix)
-
-    def get_voxel_space_b_matrix(self) -> np.ndarray:
-        """
-        Returns the B matrix in voxel space (rather than patient space).
-
-        See Also
-        --------
-        * :func:`voxel_space_b_matrix`
-
-        Returns
-        -------
-        np.ndarray
-            Rotated B matrix
-        """
-        rotation = self.rotation_matrix
-        b_matrix = self.b_matrix
-        if not (rotation is None or b_matrix is None):
-            b_matrix = np.dot(rotation.T, np.dot(b_matrix, rotation))
-            return nearest_pos_semi_def(b_matrix)
 
     def get_voxel_space_b_value(self, tol: float = 1e-5) -> float:
         """
@@ -521,37 +481,6 @@ class Image:
         return self.get_affine()
 
     @property
-    def is_mosaic(self) -> bool:
-        """
-        Checks whether a 3D volume is encoded as a 2D Mosaic.
-        For more information, see the
-        :class:`~dicom_parser.utils.siemens.mosaic.Mosaic`
-        class.
-
-        Returns
-        -------
-        bool
-            Whether the image is a mosaic encoded volume
-        """
-        return "MOSAIC" in self.header.get("ImageType", "")
-
-    @property
-    def is_multi_frame(self) -> bool:
-        """
-        Checks whether this image is a multi-frame image or not.
-
-        See Also
-        --------
-        * :func: `check_multi_frame`
-
-        Returns
-        -------
-        bool
-            Whether this image is a multi-frame image or not
-        """
-        return self.check_multi_frame()
-
-    @property
     def is_fmri(self) -> bool:
         """
         Returns True for fMRI images according to their header information.
@@ -674,22 +603,6 @@ class Image:
             B vector
         """
         return self.get_b_vector()
-
-    @property
-    def image_position(self) -> Tuple[float]:
-        """
-        Returns the position of the first voxel in the data block.
-
-        See Also
-        --------
-        * :func:`get_image_position`
-
-        Returns
-        -------
-        np.ndarray
-            First voxel position
-        """
-        return self.get_image_position()
 
     @property
     def mosaic(self) -> Mosaic:
