@@ -290,7 +290,7 @@ class Image:
         if any([value is None for value in required]):
             return None
         affine = np.eye(4)
-        affine[:3, :3] = rotation * np.array(resolution)
+        affine[:3, :3] = np.array(resolution) * rotation
         affine[:3, 3] = position
         return affine
 
