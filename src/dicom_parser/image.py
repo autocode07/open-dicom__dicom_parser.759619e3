@@ -72,7 +72,7 @@ class Image:
             if warning not in self.warnings:
                 self.warnings.append(warning)
 
-    def rescale_data(self, data: np.array) -> np.array:
+    def rescale_data(self, data: np.array) ->np.array:
         """
         Rescales the provided *data* pixel array using the `Rescale Slope`_ and
         `Rescale Intercept`_ header fields.
@@ -92,12 +92,22 @@ class Image:
         np.array
             Fixed pixel array
         """
-        if self.is_multi_frame:
-            slope, intercept = self.multi_frame.get_scaling_parameters()
-        else:
-            slope = self.header.get("RescaleSlope", 1)
-            intercept = self.header.get("RescaleIntercept", 0)
-        return data * slope + intercept
+        # Get the rescale slope and intercept from the header.
+        # If they don't exist, use default values of 1.0 and 0.0 respectively.
+        slope = self.header.get("RescaleSlope", 1.0)
+        intercept = self.header.get("RescaleIntercept", 0.0)
+
+        # If slope is 1 and intercept is 0, the data is already scaled.
+        # Return the original data to avoid unnecessary operations.
+        if slope == 1.0 and intercept == 0.0:
+            return data
+
+        # Apply the linear transformation: scaled_data = data * slope + intercept
+        # Using np.multiply and np.add can be slightly more memory-efficient for large arrays,
+        # but the standard arithmetic operators are more readable and generally well-optimized.
+        scaled_data = data * slope + intercept
+
+        return scaled_data
 
     def fix_data(self) -> np.ndarray:
         """
